@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Add Guardian · School ERP{% endblock %}
+{% block page_title %}Add Guardian for {{ student }}{% endblock %}
+{% block content %}
+<div class="card" style="max-width760px"><form method="post">{% csrf_token %}<h3>Guardian details</h3>{% for field in guardian_form %}<div class="form-row"><label>{{ field.label }}</label>{{ field }}{% if field.errors %}<div style="color:var(--red)">{{ field.errors|join:" " }}</div>{% endif %}</div>{% endfor %}<h3>Relationship</h3>{% for field in link_form %}<div class="form-row"><label>{{ field.label }}</label>{{ field }}{% if field.errors %}<div style="color:var(--red)">{{ field.errors|join:" " }}</div>{% endif %}</div>{% endfor %}<button class="btn">Link Guardian</button> <a class="btn btn-secondary" href="{% url 'student_detail' student.pk %}">Cancel</a></form></div>
+{% endblock %}

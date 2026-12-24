@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ student }} · School ERP{% endblock %}
+{% block page_title %}Student Profile{% endblock %}
+{% block content %}
+<div class="toolbar"><div><strong>{{ student }}</strong><br><small>{{ student.admission_no }} · {{ student.branch }}</small></div><div><a class="btn btn-secondary" href="{% url 'student_edit' student.pk %}">Edit</a> <a class="btn" href="{% url 'enrollment_create' student.pk %}">Add Enrollment</a></div></div>
+<div class="grid grid-3">
+  <div class="card"><h3>Personal</h3><p><strong>Date of birth:</strong> {{ student.date_of_birth|default:"—" }}</p><p><strong>Gender:</strong> {{ student.gender|default:"—"|title }}</p><p><strong>Status:</strong> {{ student.status|title }}</p></div>
+  <div class="card"><h3>Contact</h3><p>{{ student.address|default:"No address"|linebreaksbr }}</p></div>
+  <div class="card"><h3>Guardians</h3>{% for link in guardians %}<p>{{ link.guardian.name }} ({{ link.relation }}) · {{ link.guardian.phone }}</p>{% empty %}<p>No guardians linked.</p>{% endfor %}<a class="btn btn-secondary" href="{% url 'guardian_add' student.pk %}">Add Guardian</a></div>
+</div>
+<div class="card" style="margin-top16px"><h3>Enrollment history</h3><div class="table-wrap"><table><thead><tr><th>Year</th><th>Branch</th><th>Section</th><th>Status</th><th></th></tr></thead><tbody>{% for enrollment in enrollments %}<tr><td>{{ enrollment.academic_year }}</td><td>{{ enrollment.branch }}</td><td>{{ enrollment.section }}</td><td>{{ enrollment.status|title }}</td><td>{% if enrollment.status == "enrolled" %}<a href="{% url 'transfer_create' enrollment.pk %}">Transfer</a>{% endif %}</td></tr>{% empty %}<tr><td colspan="5">No enrollments.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}
