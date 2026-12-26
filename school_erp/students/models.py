@@ -2,7 +2,7 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 
-from core.access import BranchScopedQuerySet
+from core.access import BranchScopedQuerySet, accessible_branch_ids
 from core.models import AcademicYear, Branch, TimeStamped
 
 
@@ -36,6 +36,14 @@ class Section(TimeStamped):
         return f"{self.school_class} {self.name}"
 
 
+class StudentQuerySet(BranchScopedQuerySet):
+    def visible_to(self, user):
+        """Admitted in one of the user's branches, or currently enrolled there (transfers)."""
+        ids = accessible_branch_ids(user)
+        return self.filter(models.Q(branch_id__in=ids) |
+                           models.Q(enrollments__branch_id__in=ids, enrollments__status="enrolled")).distinct()
+
+
 class Student(TimeStamped):
     class Status(models.TextChoices):
         ACTIVE = "active"
@@ -55,7 +63,7 @@ class Student(TimeStamped):
     admission_date = models.DateField(null=True, blank=True)
     status = models.CharField(max_length=12, choices=Status.choices, default=Status.ACTIVE)
 
-    objects = BranchScopedQuerySet.as_manager()
+    objects = StudentQuerySet.as_manager()
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["branch", "admission_no"], name="uniq_admission_no")]

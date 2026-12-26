@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Branches · School ERP{% endblock %}
+{% block page_title %}Branches{% endblock %}
+{% block content %}
+<div class="toolbar"><span></span><a class="btn" href="{% url 'create_branch' %}">Add Branch</a></div>
+<div class="card table-wrap"><table><tr><th>Name</th><th>Code</th><th>Active</th><th></th></tr>{% for b in branches %}<tr><td>{{ b.name }}</td><td>{{ b.code }}</td><td>{{ b.is_active|yesno:"Yes,No" }}</td><td><a href="{% url 'edit_branch' b.pk %}">Edit</a></td></tr>{% empty %}<tr><td colspan="4">No branches yet.</td></tr>{% endfor %}</table></div>
+{% endblock %}

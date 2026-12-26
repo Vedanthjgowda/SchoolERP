@@ -1,9 +1,12 @@
+"""Core models for the School ERP system."""
 from django.contrib.auth.models import AbstractUser, Group
+from django.core.exceptions import ValidationError
 from django.db import models, transaction
 from django.db.models import Q
 
 
 class TimeStamped(models.Model):
+    """Abstract mixin with timestamp fields - used by all other models."""
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -17,6 +20,7 @@ class User(AbstractUser):
 
 
 class Branch(TimeStamped):
+    """A physical branch location in the school system."""
     name = models.CharField(max_length=120)
     code = models.CharField(max_length=10, unique=True)  # used in receipt numbers
     address = models.TextField(blank=True)
@@ -25,6 +29,11 @@ class Branch(TimeStamped):
 
     def __str__(self):
         return self.name
+
+    def get_dict(self):
+        """Helper for audit logging."""
+        return {"name": self.name, "code": self.code, "address": self.address,
+                "phone": self.phone, "is_active": self.is_active}
 
 
 class AcademicYear(TimeStamped):
@@ -65,6 +74,7 @@ class UserBranchAccess(TimeStamped):
 
 
 class AuditLog(models.Model):
+    """Audit log of all user actions."""
     user = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     branch = models.ForeignKey(Branch, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     action = models.CharField(max_length=30)  # create, update, cancel, denied ...

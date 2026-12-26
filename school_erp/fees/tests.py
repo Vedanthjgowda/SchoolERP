@@ -35,6 +35,9 @@ class FeeBase(TestCase):
                                               end_date=dt.date(2027, 3, 31), is_current=True)
         self.accountant = make_user("accountant", ["collect_payment"])
         self.principal = make_user("principal", ["approve_fee_changes"])
+        role = Group.objects.create(name="approvers")
+        for branch in (self.a, self.b):
+            UserBranchAccess.objects.create(user=self.principal, branch=branch, group=role)
         self.cls_a = SchoolClass.objects.create(branch=self.a, name="Class 5")
         self.sec_a = Section.objects.create(school_class=self.cls_a, name="A")
         self.cls_b = SchoolClass.objects.create(branch=self.b, name="Class 5")

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
-{% block title %}Transfer Student · School ERP{% endblock %}
+{% block title %}Transfer {{ enrollment.student }} · School ERP{% endblock %}
 {% block page_title %}Transfer {{ enrollment.student }}{% endblock %}
 {% block content %}
-<div class="card" style="max-width760px"><form method="post">{% csrf_token %}<div class="form-row"><label>Receiving section</label><select class="form-control" name="to_section" required><option value="">Select section</option>{% for section in sections %}<option value="{{ section.pk }}">{{ section.school_class.branch }} · {{ section }}</option>{% endfor %}</select></div><div class="form-row"><label>Transfer date</label><input class="form-control" type="date" name="transfer_date" required></div><div class="form-row"><label>Reason</label><textarea class="form-control" name="reason" rows="3"></textarea></div><button class="btn">Complete Transfer</button> <a class="btn btn-secondary" href="{% url 'student_detail' enrollment.student_id %}">Cancel</a></form></div>
+<div class="card" style="max-width:760px"><p>A second person who can approve fee changes must enter their own login.</p><form method="post">{% csrf_token %}{% include "form_fields.html" %}<button class="btn">Complete Transfer</button> <a class="btn btn-secondary" href="{% url 'student_detail' enrollment.student_id %}">Cancel</a></form></div>
 {% endblock %}

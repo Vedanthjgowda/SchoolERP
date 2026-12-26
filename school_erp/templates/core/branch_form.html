@@ -1,0 +1,27 @@
+{% extends 'core/base.html' %}
+{% block title %}{{ form_type }} Branch - School ERP{% endblock %}
+
+{% block content %}
+<h1>{{ 'Add New Branch' if form_type == 'create' else 'Edit Branch' }}</h1>
+<form method="POST">
+    {% csrf_token %}
+    <div class="form-group">
+        <label>Branch Name</label>
+        <input type="text" name="name" required>
+    </div>
+    <div class="form-group">
+        <label>Branch Code (e.g., MATHS)</label>
+        <input type="text" name="code" maxlength="10" unique required>
+    </div>
+    <div class="form-group">
+        <label>Address</label>
+        <textarea name="address" rows="3"></textarea>
+    </div>
+    <div class="form-group">
+        <label>Phone</label>
+        <input type="text" name="phone" maxlength="20">
+    </div>
+    <button type="submit">Save Branch</button>
+    <a href="/admin/branches/" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}

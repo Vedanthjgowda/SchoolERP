@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Users · School ERP{% endblock %}
+{% block page_title %}Users{% endblock %}
+{% block content %}
+<div class="toolbar"><a class="btn btn-secondary" href="{% url 'create_access' %}">Add Branch Access</a><a class="btn" href="{% url 'create_user' %}">Add User</a></div>
+<div class="card table-wrap"><table><tr><th>Username</th><th>Email</th><th></th></tr>{% for u in users %}<tr><td>{{ u.username }}</td><td>{{ u.email }}</td><td><a href="{% url 'user_detail' u.pk %}">View</a></td></tr>{% endfor %}</table></div>
+{% endblock %}

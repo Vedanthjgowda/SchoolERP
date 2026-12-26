@@ -2,14 +2,6 @@
 {% block title %}Dashboard · School ERP{% endblock %}
 {% block page_title %}Dashboard{% endblock %}
 {% block content %}
-<div class="grid grid-3">
-  <div class="card"><div>Accessible branches</div><div class="metric">{{ branch_count }}</div></div>
-  <div class="card"><div>Students</div><div class="metric">{{ student_count }}</div></div>
-  <div class="card"><div>Active enrollments</div><div class="metric">{{ active_enrollment_count }}</div></div>
-</div>
-<div class="card" style="margin-top16px">
-  <div class="toolbar"><h2 style="margin0">Recently admitted</h2><a class="btn" href="{% url 'student_create' %}">Admit Student</a></div>
-  <div class="table-wrap"><table><thead><tr><th>Admission No.</th><th>Student</th><th>Branch</th><th>Status</th></tr></thead>
-  <tbody>{% for student in recent_students %}<tr><td>{{ student.admission_no }}</td><td><a href="{% url 'student_detail' student.pk %}">{{ student }}</a></td><td>{{ student.branch }}</td><td>{{ student.status|title }}</td></tr>{% empty %}<tr><td colspan="4">No students available.</td></tr>{% endfor %}</tbody></table></div>
-</div>
+<p>Current academic year: <strong>{{ current_year|default:"not set" }}</strong></p>
+<div class="grid grid-3"><div class="card">Students<div class="metric">{{ total_students }}</div></div><div class="card">Active students<div class="metric">{{ active_students }}</div></div><div class="card">Your branches<div class="metric">{{ branch_count }}</div></div></div>
 {% endblock %}

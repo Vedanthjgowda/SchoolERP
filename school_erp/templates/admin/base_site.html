@@ -1,0 +1,41 @@
+{% extends "admin/base.html" %}
+{% block title %}{{ title }} | School ERP{% endblock %}
+{% block branding %}<div id="site-name"><a href="{% url 'admin:index' %}">School ERP Administration</a></div>{% endblock %}
+{% block extrastyle %}{{ block.super }}
+<style>
+  html:root, html[data-theme="light"], html[data-theme="dark"] {
+    --primary:#1f6f5c; --secondary:#173f35; --accent:#f2d36b;
+    --header-bg:#173f35; --header-color:#fff; --header-branding-color:#f2d36b; --header-link-color:#fff;
+    --breadcrumbs-bg:#21564a; --breadcrumbs-fg:#d5e8e0; --breadcrumbs-link-fg:#fff;
+    --button-bg:#1f6f5c; --button-hover-bg:#173f35; --default-button-bg:#173f35; --default-button-hover-bg:#0f2c25;
+  }
+  #nav-sidebar caption { cursor:pointer; text-align:left; }
+  #nav-sidebar caption a::after { content:" \25BE"; }
+  #nav-sidebar .closed caption a::after { content:" \25B8"; }
+  #nav-sidebar .closed tbody { display:none; }
+</style>
+{% endblock %}
+{% block footer %}{{ block.super }}
+<script>
+  // Sidebar sections open and close; the section for the current page starts open.
+  (function () {
+    const modules = document.querySelectorAll('#nav-sidebar .module');
+    modules.forEach(function (box) {
+      const caption = box.querySelector('caption');
+      const link = caption.querySelector('a');
+      const current = box.querySelector('.current-app, .current-model');
+      box.classList.toggle('closed', !current);
+      link.setAttribute('role', 'button');
+      link.setAttribute('aria-expanded', String(!!current));
+      link.addEventListener('click', function (event) {
+        event.preventDefault();
+        link.setAttribute('aria-expanded', String(!box.classList.toggle('closed')));
+      });
+    });
+    const filter = document.getElementById('nav-filter');
+    if (filter) filter.addEventListener('input', function () {
+      if (filter.value) modules.forEach(function (box) { box.classList.remove('closed'); });
+    });
+  })();
+</script>
+{% endblock %}

@@ -3,7 +3,7 @@
 {% block page_title %}Students{% endblock %}
 {% block content %}
 <div class="toolbar">
-  <form method="get" style="display:flex;gap8px;width:min(520px,100%)"><input class="form-control" name="q" value="{{ query }}" placeholder="Search name or admission number"><button class="btn">Search</button></form>
+  <form method="get" style="display:flex;gap:8px;width:min(520px,100%)"><input class="form-control" name="q" value="{{ query }}" placeholder="Search name or admission number"><button class="btn">Search</button></form>
   <a class="btn" href="{% url 'student_create' %}">Admit Student</a>
 </div>
 <div class="card table-wrap"><table><thead><tr><th>Admission No.</th><th>Name</th><th>Branch</th><th>Status</th><th></th></tr></thead>

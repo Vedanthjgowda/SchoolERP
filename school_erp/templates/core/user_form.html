@@ -1,0 +1,29 @@
+{% extends 'core/base.html' %}
+{% block title %}{{ form_type }} User - School ERP{% endblock %}
+
+{% block content %}
+<h1>{{ 'Add New User' if form_type == 'create' else 'Edit User' }}</h1>
+<form method="POST">
+    {% csrf_token %}
+    <div class="form-group">
+        <label>Username</label>
+        <input type="text" name="username" required>
+    </div>
+    <div class="form-group">
+        <label>Email</label>
+        <input type="email" name="email" required>
+    </div>
+    <div class="form-group">
+        <label>Password</label>
+        <input type="password" name="password1" required>
+    </div>
+    {% if form_type == 'create' %}
+    <div class="form-group">
+        <label>Confirm Password</label>
+        <input type="password" name="password2" required>
+    </div>
+    {% endif %}
+    <button type="submit">Save User</button>
+    <a href="/admin/users/" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · School ERP{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+{% block content %}
+<style>@media print{nav,aside,form,.noprint{display:none!important}}</style>
+<div class="noprint">{% if back %}<a href="{{ back }}">Back</a> {% endif %}{% if csv %}<a href="{{ csv }}">Download CSV</a>{% endif %}
+{% if printable %}<button class="btn" onclick="window.print()">Print</button>{% endif %}
+{% if date %}<form method="get"><input type="date" name="date" value="{{ date|date:'Y-m-d' }}"><button class="btn">Show</button></form>{% endif %}
+{% if assign %}<form method="post">{% csrf_token %}<button class="btn btn-secondary" name="do" value="assign">Add this class's missing fees</button></form>{% endif %}</div>
+{% if summary %}<p><strong>{{ summary }}</strong></p>{% endif %}
+{% for name, heading, form in forms %}<div class="card noprint" style="max-width:760px"><h3>{{ heading }}</h3><form method="post">{% csrf_token %}{% for h in form.hidden_fields %}{{ h }}{% endfor %}{% include "form_fields.html" %}<button class="btn" name="do" value="{{ name }}">Save</button></form></div>{% endfor %}
+{% for heading, head, rows in tables %}<div class="card table-wrap">{% if heading %}<h3>{{ heading }}</h3>{% endif %}<table><tr>{% for h in head %}<th>{{ h }}</th>{% endfor %}<th></th></tr>
+{% for cells, link in rows %}<tr>{% for c in cells %}<td>{{ c }}</td>{% endfor %}<td>{% if link %}<a href="{{ link }}">Open</a>{% endif %}</td></tr>{% empty %}<tr><td colspan="8">Nothing yet.</td></tr>{% endfor %}</table></div>{% endfor %}
+{% endblock %}

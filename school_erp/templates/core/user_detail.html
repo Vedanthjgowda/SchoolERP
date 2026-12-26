@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}{{ person.username }} · School ERP{% endblock %}
+{% block page_title %}{{ person.username }}{% endblock %}
+{% block content %}
+<div class="toolbar"><a class="btn btn-secondary" href="{% url 'set_password' person.pk %}">Set Password</a><a class="btn" href="{% url 'create_access' %}?user={{ person.pk }}">Add Branch Access</a></div>
+<div class="card table-wrap"><table><tr><th>Branch</th><th>Group</th><th>From</th><th>To</th></tr>{% for a in access %}<tr><td>{{ a.branch }}</td><td>{{ a.group }}</td><td>{{ a.valid_from|default:"-" }}</td><td>{{ a.valid_to|default:"-" }}</td></tr>{% empty %}<tr><td colspan="4">No branch access.</td></tr>{% endfor %}</table></div>
+{% endblock %}

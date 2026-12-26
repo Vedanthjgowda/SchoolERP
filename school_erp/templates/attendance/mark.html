@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Attendance · School ERP{% endblock %}
+{% block page_title %}{{ section }} on {{ day }}{% endblock %}
+{% block content %}
+<form method="get"><input type="date" name="date" value="{{ day|date:'Y-m-d' }}"><button class="btn">Show</button> <a href="{% url 'attendance_month' section.pk %}">This month</a></form>
+<form method="post">{% csrf_token %}<div class="card table-wrap"><table><tr><th>Roll</th><th>Student</th><th>Status</th></tr>
+{% for e, a in rows %}<tr><td>{{ e.roll_no|default:"-" }}</td><td>{{ e.student }}</td><td>{% if editable %}<select name="s{{ e.pk }}">{% for value, label in statuses %}<option value="{{ value }}" {% if a.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>{% elif a %}{{ a.get_status_display }} <a href="{% url 'attendance_correct' a.pk %}">Correct</a>{% else %}Not marked{% endif %}</td></tr>
+{% empty %}<tr><td colspan="3">No students in this class on that date.</td></tr>{% endfor %}</table></div>
+{% if editable %}<button class="btn">Save attendance</button>{% endif %}</form>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends 'core/base.html' %}
+{% block title %}School ERP - Admin{% endblock %}
+
+{% block content %}
+<h1>Welcome to School ERP Administration System</h1>
+
+<div class="card">
+    <p>This is your administration portal for managing the school's operations.</p>
+
+    <hr>
+
+    <h2>Quick Links:</h2>
+
+    <div style="margin: 1rem 0;">
+        <a href="/dashboard/" class="btn btn-primary">📊 Dashboard</a>
+        <br><br>
+
+        <a href="/admin/branches/" class="btn btn-secondary">🏢 Branches</a>
+        <a href="/admin/academic-years/" class="btn btn-secondary">📚 Academic Years</a>
+        <a href="/admin/users/" class="btn btn-secondary">👥 Users</a>
+
+        <br><br>
+
+        <a href="/admin/students/student-list/" class="btn btn-secondary">🎓 Students</a>
+        <a href="/admin/fees/fee-list/" class="btn btn-secondary">💰 Fees</a>
+        <a href="/admin/attendance/create-attendance/" class="btn btn-secondary">✅ Attendance</a>
+    </div>
+
+    <h2>About This System:</h2>
+    <ul>
+        <li>This is a Django-based school ERP system supporting multi-branch schools.</li>
+        <li>All data is stored in SQLite (db.sqlite3) for development/testing.</li>
+        <li>User access is controlled via UserBranchAccess model - users need permission to see their branch's data.</li>
+        <li>Fee management uses an append-only ledger system for audit trails.</li>
+    </ul>
+
+    <hr>
+
+    <h2>System Status:</h2>
+    {% if user %}
+    <p><strong>Logged in as: {{ user.username }}</strong></p>
+    {% else %}
+    <p style="color: red;"><strong>Please login first!</strong></p>
+    <a href="/admin/login/" class="btn btn-primary">Login Here</a>
+    {% endif %}
+
+    <h2>Django Version: {{ django_version }}</h2>
+
+    <div class="mt-2" style="margin-top: 1rem;">
+        <a href="/logout/" class="btn btn-secondary">Logout</a>
+    </div>
+</div>
+
+{% endblock %}

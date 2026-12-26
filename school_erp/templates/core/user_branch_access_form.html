@@ -1,0 +1,33 @@
+{% extends 'core/base.html' %}
+{% block title %}{{ form_type }} User Branch Access - School ERP{% endblock %}
+
+{% block content %}
+<h1>{{ 'Add New Branch Access' if form_type == 'create' else 'Edit Branch Access' }}</h1>
+<form method="POST">
+    {% csrf_token %}
+    <div class="form-group">
+        <label>Select User</label>
+        <select name="username" required>
+            <option value="">-- Choose --</option>
+            {% for user in users %}
+            <option value="{{ user.username }}">{{ user.username }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="form-group">
+        <label>Select Branch</label>
+        <select name="branch_id" required>
+            <option value="">-- Choose --</option>
+            {% for branch in branches %}
+            <option value="{{ branch.id }}">{{ branch.code }} - {{ branch.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="form-group">
+        <label>Select Group</label>
+        <input type="text" name="group">
+    </div>
+    <button type="submit">Save Access</button>
+    <a href="/admin/user-branch-access/" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}

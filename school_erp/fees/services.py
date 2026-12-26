@@ -7,6 +7,8 @@ from django.db import transaction
 from django.db.models import Sum
 from django.utils import timezone
 
+from core.access import branch_ids_with_perm
+
 from .models import (FeeLedgerEntry, FeeRefund, Payment, PaymentAllocation, ReceiptCounter,
                      StudentFee)
 
@@ -38,13 +40,13 @@ def fee_outstanding(student_fee):
     return _sum(FeeLedgerEntry.objects.filter(student_fee=student_fee))
 
 
-def require_approver(approver, created_by=None):
+def require_approver(approver, created_by, branch_id):
     if approver is None:
         raise ValidationError("An approver is required.")
     if created_by is not None and approver.pk == created_by.pk:
         raise ValidationError("The person who enters a change cannot approve it.")
-    if not approver.has_perm(APPROVE_PERM):
-        raise PermissionDenied("This user cannot approve fee changes.")
+    if branch_id not in branch_ids_with_perm(approver, APPROVE_PERM):
+        raise PermissionDenied("This user cannot approve fee changes for this branch.")
 
 
 def _entry(enrollment, entry_type, amount, created_by, **extra):
@@ -131,7 +133,7 @@ def record_payment(*, enrollment, amount, mode, idempotency_key, received_by,
 
 @transaction.atomic
 def reverse_payment(*, payment, reason, approved_by, created_by):
-    require_approver(approved_by, created_by)
+    require_approver(approved_by, created_by, payment.branch_id)
     payment = Payment.objects.select_for_update().get(pk=payment.pk)
     if payment.status == Payment.Status.REVERSED:
         raise ValidationError("Payment is already reversed.")
@@ -149,7 +151,7 @@ def reverse_payment(*, payment, reason, approved_by, created_by):
 @transaction.atomic
 def refund_payment(*, payment, amount, mode, reason, requested_by, approved_by,
                    reference="", refunded_on=None):
-    require_approver(approved_by, requested_by)
+    require_approver(approved_by, requested_by, payment.branch_id)
     payment = Payment.objects.select_for_update().get(pk=payment.pk)
     amount = money(amount)
     if payment.status != Payment.Status.POSTED:
@@ -168,7 +170,7 @@ def refund_payment(*, payment, amount, mode, reason, requested_by, approved_by,
 
 @transaction.atomic
 def apply_concession(*, enrollment, amount, reason, approved_by, created_by, student_fee=None):
-    require_approver(approved_by, created_by)
+    require_approver(approved_by, created_by, enrollment.branch_id)
     amount = money(amount)
     if amount <= 0:
         raise ValidationError("Concession amount must be positive.")
@@ -179,7 +181,7 @@ def apply_concession(*, enrollment, amount, reason, approved_by, created_by, stu
 @transaction.atomic
 def adjust(*, enrollment, amount, reason, approved_by, created_by, student_fee=None):
     """Signed correction. Use it instead of editing anything."""
-    require_approver(approved_by, created_by)
+    require_approver(approved_by, created_by, enrollment.branch_id)
     return _entry(enrollment, T.ADJUSTMENT, amount, created_by, student_fee=student_fee,
                   reason=reason, approved_by=approved_by)
 
@@ -196,7 +198,7 @@ def add_late_fine(*, student_fee, amount, reason, created_by):
 @transaction.atomic
 def carry_forward(*, from_enrollment, to_enrollment, created_by, approved_by, reason):
     """Move an unpaid balance (or advance) to a new enrollment as a matched pair of entries."""
-    require_approver(approved_by, created_by)
+    require_approver(approved_by, created_by, to_enrollment.branch_id)
     if from_enrollment.student_id != to_enrollment.student_id:
         raise ValidationError("Carry forward is only between enrollments of the same student.")
     due = balance(from_enrollment)

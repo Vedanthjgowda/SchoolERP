@@ -1,0 +1,26 @@
+{% extends 'core/base.html' %}
+{% block title %}Attendance Records - School ERP{% endblock %}
+
+{% block content %}
+<h1>📊 Attendance Records</h1>
+<div class="card">
+    <a href="/admin/attendance/create-attendance/" class="btn btn-primary">+ Record Attendance</a>
+</div>
+<table>
+    <thead>
+        <tr><th>Date</th><th>Name</th><th>Status</th><th>Action</th></tr>
+    </thead>
+    <tbody>
+        {% for record in records %}
+        <tr>
+            <td>{{ record.date|date:"F d, Y" }}</td>
+            <td>{{ record.name }}</td>
+            <td>{{ record.status }}</td>
+            <td>
+                <a href="/admin/attendance/{{ record.id }}/change/" class="btn btn-secondary">Edit</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

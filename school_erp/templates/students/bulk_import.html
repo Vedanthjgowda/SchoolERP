@@ -1,15 +1,8 @@
 {% extends "base.html" %}
-{% block title %}Import Students · School ERP{% endblock %}
+{% block title %}Bulk Import Students · School ERP{% endblock %}
 {% block page_title %}Bulk Import Students{% endblock %}
 {% block content %}
-<div class="card"><h2>Import students from CSV/Excel</h2>
-<p><small>Required columns: First Name, Last Name, Gender, Admission No. Date of Birth and Status are optional.</small></p>
-<form method="post" enctype="multipart/form-data" style="display:flex;align-items:center;gap16px;flex-wrap:wrap">
-  {% csrf_token %}
-  <input type="file" name="file" required accept=".csv,.xlsx,.xls" class="form-control" style="max-width500px">
-  <button class="btn">Import Students</button>
-</form>
-<div style="margin-top24px;padding:16px;background:#e8f4fd;border-radius8px"><h3>Supported formats</h3><ul><li>CSV (comma-separated values)</li><li>Excel (.xlsx, .xls) — Excel 2007+ compatible</li></ul><p><small>Note: Only admins can use this feature.</small></p></div>
-<a class="btn btn-secondary" href="{% url 'student_list' %}">View all students</a>
-</div>
+<div class="card" style="max-width:760px"><p>Columns: <strong>Admission No, First Name</strong> (required), Last Name, Gender, Date of Birth (DD/MM/YYYY or YYYY-MM-DD), Address, Status. If any row has an error, nothing is imported.</p>
+{% if errors %}<ul class="messages">{% for e in errors %}<li class="error">{{ e }}</li>{% endfor %}</ul>{% endif %}
+<form method="post" enctype="multipart/form-data">{% csrf_token %}{% include "form_fields.html" %}<button class="btn">Import Students</button></form></div>
 {% endblock %}

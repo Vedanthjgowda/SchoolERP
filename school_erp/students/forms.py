@@ -1,57 +1,93 @@
 from django import forms
 
-from core.models import AcademicYear, Branch
+from core.forms import DATE, Styled
+from core.models import Branch
+
 from .models import Enrollment, Guardian, Section, Student, StudentGuardian
 
 
-class StudentForm(forms.ModelForm):
+class StudentForm(Styled, forms.ModelForm):
+    gender = forms.ChoiceField(required=False, choices=[("", "Select"), ("male", "Male"), ("female", "Female")])
+
     class Meta:
         model = Student
-        fields = ["branch", "admission_no", "first_name", "last_name", "date_of_birth", "gender", "address", "photo", "admission_date", "status"]
-        widgets = {
-            "branch": forms.Select(attrs={"class": "form-control"}),
-            "admission_no": forms.TextInput(attrs={"class": "form-control"}),
-            "first_name": forms.TextInput(attrs={"class": "form-control"}),
-            "last_name": forms.TextInput(attrs={"class": "form-control"}),
-            "date_of_birth": forms.DateInput(attrs={"class": "form-control", "type": "date"}),
-            "gender": forms.Select(choices=[("", "Select"), ("male", "Male"), ("female", "Female")], attrs={"class": "form-control"}),
-            "address": forms.Textarea(attrs={"class": "form-control", "rows": 3}),
-            "photo": forms.ClearableFileInput(attrs={"class": "form-control"}),
-            "admission_date": forms.DateInput(attrs={"class": "form-control", "type": "date"}),
-            "status": forms.Select(attrs={"class": "form-control"}),
-        }
+        fields = ["branch", "admission_no", "first_name", "last_name", "date_of_birth", "gender",
+                  "address", "photo", "admission_date", "status"]
+        widgets = {"date_of_birth": DATE, "admission_date": DATE, "address": forms.Textarea(attrs={"rows": 3})}
+
+    def __init__(self, *args, branch_ids, **kwargs):
+        super().__init__(*args, **kwargs)
+        allowed = set(branch_ids)
+        if self.instance.pk:  # keeping the current admission branch is always allowed
+            allowed.add(self.instance.branch_id)
+        self.fields["branch"].queryset = Branch.objects.filter(pk__in=allowed)
 
 
-class EnrollmentForm(forms.ModelForm):
+class EnrollmentForm(Styled, forms.ModelForm):
     class Meta:
         model = Enrollment
-        fields = ["student", "academic_year", "branch", "section", "roll_no", "start_date", "end_date", "status"]
-        widgets = {field: forms.Select(attrs={"class": "form-control"}) for field in ["student", "academic_year", "branch", "section", "status"]}
+        fields = ["academic_year", "branch", "section", "roll_no", "start_date"]
+        widgets = {"start_date": DATE}
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, branch_ids, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["roll_no"].widget.attrs.update({"class": "form-control"})
-        self.fields["start_date"].widget.attrs.update({"class": "form-control", "type": "date"})
-        self.fields["end_date"].widget.attrs.update({"class": "form-control", "type": "date"})
+        self.fields["branch"].queryset = Branch.objects.filter(pk__in=branch_ids)
+        self.fields["section"].queryset = (Section.objects.filter(school_class__branch_id__in=branch_ids)
+                                           .select_related("school_class__branch"))
+
+    def clean(self):
+        data = super().clean()
+        year = data.get("academic_year")
+        if year and Enrollment.objects.filter(student=self.instance.student, academic_year=year,
+                                              status=Enrollment.Status.ENROLLED).exists():
+            raise forms.ValidationError("This student is already enrolled for that year. Use Transfer instead.")
+        return data
 
 
-class GuardianForm(forms.ModelForm):
+class GuardianForm(Styled, forms.ModelForm):
     class Meta:
         model = Guardian
         fields = ["name", "phone", "email", "occupation"]
-        widgets = {
-            "name": forms.TextInput(attrs={"class": "form-control"}),
-            "phone": forms.TextInput(attrs={"class": "form-control"}),
-            "email": forms.EmailInput(attrs={"class": "form-control"}),
-            "occupation": forms.TextInput(attrs={"class": "form-control"}),
-        }
 
 
-class StudentGuardianForm(forms.ModelForm):
+class StudentGuardianForm(Styled, forms.ModelForm):
     class Meta:
         model = StudentGuardian
-        fields = ["guardian", "relation", "is_primary", "receives_alerts"]
-        widgets = {
-            "guardian": forms.Select(attrs={"class": "form-control"}),
-            "relation": forms.TextInput(attrs={"class": "form-control"}),
-        }
+        fields = ["relation", "is_primary", "receives_alerts"]
+
+
+class TransferForm(Styled, forms.Form):
+    to_section = forms.ModelChoiceField(queryset=Section.objects.none(), label="Receiving section")
+    transfer_date = forms.DateField(widget=DATE)
+    reason = forms.CharField(widget=forms.Textarea(attrs={"rows": 3}))
+    approver_username = forms.CharField()
+    approver_password = forms.CharField(widget=forms.PasswordInput)
+
+    def __init__(self, *args, enrollment, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.enrollment = enrollment
+        self.fields["to_section"].queryset = (Section.objects.exclude(school_class__branch=enrollment.branch)
+                                              .select_related("school_class__branch"))
+
+    def clean_transfer_date(self):
+        value = self.cleaned_data["transfer_date"]
+        if value < self.enrollment.start_date:
+            raise forms.ValidationError("This is before the current enrollment started.")
+        return value
+
+
+class ImportForm(Styled, forms.Form):
+    branch = forms.ModelChoiceField(queryset=Branch.objects.none())
+    file = forms.FileField(label="CSV or .xlsx file")
+
+    def __init__(self, *args, branch_ids, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["branch"].queryset = Branch.objects.filter(pk__in=branch_ids, is_active=True)
+
+    def clean_file(self):
+        f = self.cleaned_data["file"]
+        if not f.name.lower().endswith((".csv", ".xlsx")):
+            raise forms.ValidationError("Upload a .csv or .xlsx file.")
+        if f.size > 2 * 1024 * 1024:
+            raise forms.ValidationError("The file must be under 2 MB.")
+        return f

@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Academic Years · School ERP{% endblock %}
+{% block page_title %}Academic Years{% endblock %}
+{% block content %}
+<div class="toolbar"><span></span><a class="btn" href="{% url 'create_academic_year' %}">Add Year</a></div>
+<div class="card table-wrap"><table><tr><th>Name</th><th>Start</th><th>End</th><th>Current</th></tr>{% for y in years %}<tr><td>{{ y.name }}</td><td>{{ y.start_date }}</td><td>{{ y.end_date }}</td><td>{{ y.is_current|yesno:"Yes,No" }}</td></tr>{% empty %}<tr><td colspan="4">No academic years yet.</td></tr>{% endfor %}</table></div>
+{% endblock %}
